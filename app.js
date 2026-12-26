@@ -127,12 +127,29 @@ function artURL(track) {
   return 'icons/icon-192.png';
 }
 
+/* ---------------- storage durability ---------------- */
+async function ensurePersistent() {
+  try {
+    if (!navigator.storage || !navigator.storage.persist) return null;
+    if (await navigator.storage.persisted()) { state.persisted = true; return true; }
+    const granted = await navigator.storage.persist();
+    state.persisted = granted;
+    return granted;
+  } catch (e) { return null; }
+}
+
+const freeMB = () => {
+  const s = state.storage || { usage: 0, quota: 0 };
+  return Math.max(0, Math.round(((s.quota || 0) - (s.usage || 0)) / 1048576));
+};
+
 /* ---------------- import ---------------- */
 async function importFiles(fileList) {
   const files = [...fileList].filter(f => AUDIO_EXT.test(f.name) || (f.type && f.type.startsWith('audio/')));
   if (!files.length) { toast('مفيش ملفات صوت في الاختيار'); return; }
   showImportProgress(0, files.length);
-  let added = 0, skipped = 0, unsupported = 0;
+  if (!state.persistAsked) { state.persistAsked = true; await ensurePersistent(); }
+  let added = 0, skipped = 0, unsupported = 0, quotaHit = false;
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
     const id = `${f.name}|${f.size}|${f.lastModified}`;
@@ -154,12 +171,29 @@ async function importFiles(fileList) {
       track.duration = await probeDuration(f);
       await dbPut('tracks', track);
       added++;
-    } catch (e) { skipped++; }
+    } catch (e) {
+      if (e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22)) {
+        quotaHit = true;
+        break;
+      }
+      skipped++;
+    }
     showImportProgress(i + 1, files.length);
   }
   await reloadTracks();
   hideDialog();
-  toast(`اتضاف ${added} أغنية` + (skipped ? ` · اتخطى ${skipped}` : '') + (unsupported ? ` · ${unsupported} صيغة غير مدعومة` : ''));
+  if (quotaHit) {
+    openDialog(`<h3>مساحة الموبايل مليت</h3>
+      <p style="color:var(--muted);font-size:13px;line-height:1.8">
+        اتضاف ${added} أغنية، وبعد كده مفيش مساحة كفاية. الأغاني اللي اتضافت قبل كده محفوظة وشغالة عادي.<br>
+        امسح صور أو تطبيقات مش مستخدمة، أو ضيف مكتبة أصغر، وبعدين جرّب تاني.<br>
+        فاضي دلوقتي: ${freeMB()} ميجا.
+      </p>
+      <div class="actions"><button class="btn-primary" id="quotaOk">تمام</button></div>`);
+    const ok = $('#quotaOk'); if (ok) ok.onclick = hideDialog;
+  } else {
+    toast(`اتضاف ${added} أغنية` + (skipped ? ` · اتخطى ${skipped}` : '') + (unsupported ? ` · ${unsupported} صيغة غير مدعومة` : ''));
+  }
   render();
 }
 
@@ -354,7 +388,9 @@ function sortedTracks() {
 function renderHome() {
   if (!state.tracks.length) {
     return `<div class="empty"><div class="big">♪</div><h3>مفيش أغاني لسه</h3>
-      <p>اختار مجلد الأغاني أو ملفاتك مرة واحدة، وهيحفظهم على جهازك ويفضلوا موجودين بعد ما تقفل الصفحة.</p>
+      <p>اختار مجلد الأغاني أو ملفاتك مرة واحدة، وهيحفظهم على جهازك ويفضلوا موجودين بعد ما تقفل الصفحة.<br>
+      الأغاني بتتنسخ جوه التطبيق، فمكتبة ١ جيجا ممكن تاخد لحد ٢ جيجا من مساحة المتصفح. ملفاتك الأصلية بتفضل زي ما هي.<br>
+      فاضي على الموبايل: ${freeMB()} ميجا.</p>
       <button class="btn" id="importBtn">ضيف أغانيك</button></div>`;
   }
   const recent = [...state.tracks].filter(t => state.stats.get(t.id)?.lastPlayedAt).sort((a, b) => state.stats.get(b.id).lastPlayedAt - state.stats.get(a.id).lastPlayedAt);
@@ -463,7 +499,10 @@ function renderSettings() {
       <div class="stat"><b>${state.favorites.size}</b><span>في المفضلة</span></div>
       <div class="stat"><b>${state.playlists.length}</b><span>قوائم تشغيل</span></div>
     </div>
-    <div class="set-row"><div class="lbl">ضيف ملفات<small>الملفات بتتحفظ على جهازك ومش بتترفع لأي سيرفر</small></div>
+    <div class="set-row"><div class="lbl">مساحة التخزين
+      <small>${mb(est.usage)} مستخدمة · ${freeMB()} ميجا فاضية<br>
+      ${state.persisted === true ? 'الملفات محمية من المسح التلقائي' : state.persisted === false ? 'المتصفح ممكن يمسح الملفات لو المساحة قلّت — افتح التطبيق من وقت للتاني' : 'الحماية بتتفعّل أول ما تضيف ملفات'}</small></div></div>
+    <div class="set-row"><div class="lbl">ضيف ملفات<small>الملفات بتتحفظ على جهازك ومش بتترفع لأي سيرفر. الأغاني بتتنسخ جوه التطبيق، فمكتبة ١ جيجا ممكن تاخد لحد ٢ جيجا من مساحة المتصفح — وملفاتك الأصلية بتفضل زي ما هي.</small></div>
       <button class="pill-btn" id="importBtn3">اختار</button></div>
     <div class="set-row"><div class="lbl">سرعة التشغيل الافتراضية<small>${state.speed.toFixed(2)}x</small></div>
       <input id="speedRange" type="range" min="0.5" max="2" step="0.05" value="${state.speed}" style="width:130px"></div>
