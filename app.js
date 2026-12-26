@@ -511,7 +511,7 @@ function renderSettings() {
     <div class="set-row"><div class="lbl">مسح كل الأغاني من الجهاز<small>بيرجّع التطبيق فاضي، من غير ما يمسح ملفاتك الأصلية</small></div>
       <button class="pill-btn" id="wipeBtn" style="color:var(--danger)">مسح</button></div>
     <div class="set-row"><div class="lbl">عن MOODIFY<small>مشغّل موسيقى شخصي بيشتغل على ملفاتك المحلية بس. مفيش إعلانات، مفيش اشتراكات، مفيش حساب.</small></div></div>
-    <div class="set-row"><div class="lbl">الإصدار<small id="verLbl">—</small></div></div>
+    <div class="set-row"><div class="lbl">الإصدار<small id="verLbl">v1.0.0</small></div></div>
     <div class="sig">اعداد Eng. Mohamed Ahmed</div>`;
 }
 
