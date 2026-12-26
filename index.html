@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOODIFY — YOUR MUSIC. YOUR WORLD.</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#050A16">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">MOODIFY</span>
+    <span class="tagline">YOUR MUSIC. YOUR WORLD.</span>
+  </div>
+  <button id="updateBtn" class="update-bar" hidden>تحديث جديد متاح — اضغط للتحديث</button>
+</header>
+
+<main id="view" class="view"></main>
+
+<div id="mini" class="mini" hidden>
+  <div class="mini-progress"><div id="miniBar"></div></div>
+  <img id="miniArt" class="mini-art" alt="">
+  <div class="mini-text">
+    <div id="miniTitle" class="mini-title"></div>
+    <div id="miniArtist" class="mini-artist"></div>
+  </div>
+  <button id="miniPlay" class="icon-btn" aria-label="تشغيل">▶</button>
+  <button id="miniNext" class="icon-btn" aria-label="التالي">⏭</button>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-view="home" class="tab active"><span>⌂</span>الرئيسية</button>
+  <button data-view="library" class="tab"><span>♪</span>المكتبة</button>
+  <button data-view="playlists" class="tab"><span>☰</span>قوائم</button>
+  <button data-view="favorites" class="tab"><span>♥</span>المفضلة</button>
+  <button data-view="settings" class="tab"><span>⚙</span>الإعدادات</button>
+</nav>
+
+<div id="player" class="player" hidden>
+  <div class="player-head">
+    <button id="playerClose" class="icon-btn" aria-label="إغلاق">⌄</button>
+    <div class="player-head-label">بيتشغّل دلوقتي</div>
+    <button id="playerQueue" class="icon-btn" aria-label="قائمة التشغيل">☰</button>
+  </div>
+  <div class="player-art-wrap">
+    <img id="playerArt" class="player-art" alt="">
+  </div>
+  <div class="player-meta">
+    <div id="playerTitle" class="player-title"></div>
+    <div id="playerArtist" class="player-artist"></div>
+    <div id="playerAlbum" class="player-album"></div>
+  </div>
+  <canvas id="wave" class="wave" height="56"></canvas>
+  <div class="player-times">
+    <span id="tCur">0:00</span>
+    <span id="tDur">0:00</span>
+  </div>
+  <div class="player-controls">
+    <button id="btnShuffle" class="icon-btn" aria-label="عشوائي">⤨</button>
+    <button id="btnPrev" class="icon-btn big" aria-label="السابق">⏮</button>
+    <button id="btnPlay" class="play-btn" aria-label="تشغيل">▶</button>
+    <button id="btnNext" class="icon-btn big" aria-label="التالي">⏭</button>
+    <button id="btnRepeat" class="icon-btn" aria-label="التكرار">⟳</button>
+  </div>
+  <div class="player-extra">
+    <button id="btnFav" class="icon-btn" aria-label="مفضلة">♡</button>
+    <button id="btnSpeed" class="pill-btn">1.0x</button>
+    <button id="btnSleep" class="pill-btn">مؤقت النوم</button>
+  </div>
+  <div id="queuePanel" class="queue-panel" hidden></div>
+</div>
+
+<div id="dialog" class="dialog-backdrop" hidden>
+  <div class="dialog" id="dialogBox"></div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<audio id="audio" preload="metadata"></audio>
+<input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus" multiple hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
